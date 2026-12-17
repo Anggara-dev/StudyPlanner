@@ -7,31 +7,66 @@ import 'state/catatan_state.dart';
 import 'state/jadwal_state.dart';
 import 'state/settings_state.dart';
 import 'state/tugas_state.dart';
+import 'storage/app_database.dart';
+import 'storage/preferensi_storage.dart';
 import 'utils/app_theme.dart';
 
-void main() {
-  runApp(const StudyPlannerApp());
+/// Membuka penyimpanan lokal dulu, lalu menjalankan aplikasi.
+///
+/// Data dibaca dari SQLite dan shared_preferences sebelum frame pertama,
+/// sehingga catatan, jadwal, tugas, tema, dan filter terakhir langsung
+/// tampil seperti saat aplikasi terakhir ditutup, termasuk saat offline.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final database = await AppDatabase.buka();
+  final settings = await SettingsState.muat(PreferensiStorage());
+
+  runApp(StudyPlannerApp(
+    settings: settings,
+    catatan: await CatatanState.muat(database.catatan,
+        filterAwal: settings.mataKuliahTerakhir),
+    jadwal: await JadwalState.muat(database.jadwal),
+    tugas: await TugasState.muat(database.tugas),
+  ));
 }
 
 /// Akar aplikasi: seluruh state Provider dipasang di atas MaterialApp.
 class StudyPlannerApp extends StatelessWidget {
-  const StudyPlannerApp({super.key, this.sekarang});
+  const StudyPlannerApp({
+    super.key,
+    this.sekarang,
+    this.settings,
+    this.catatan,
+    this.jadwal,
+    this.tugas,
+  });
 
   /// Waktu acuan data contoh; dapat diisi saat pengujian.
   final DateTime? sekarang;
+
+  /// State yang sudah dimuat dari penyimpanan oleh [main].
+  ///
+  /// Bila dikosongkan (misalnya pada widget test), dipakai state di
+  /// memori berisi data contoh sehingga test tidak membutuhkan SQLite.
+  final SettingsState? settings;
+  final CatatanState? catatan;
+  final JadwalState? jadwal;
+  final TugasState? tugas;
 
   @override
   Widget build(BuildContext context) {
     final waktu = sekarang ?? DateTime.now();
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => SettingsState()),
+        ChangeNotifierProvider(create: (_) => settings ?? SettingsState()),
         ChangeNotifierProvider(
-            create: (_) => CatatanState(awal: contohCatatan(waktu))),
+            create: (_) =>
+                catatan ?? CatatanState(awal: contohCatatan(waktu))),
         ChangeNotifierProvider(
-            create: (_) => JadwalState(awal: contohJadwal(waktu))),
+            create: (_) => jadwal ?? JadwalState(awal: contohJadwal(waktu))),
         ChangeNotifierProvider(
-            create: (_) => TugasState(awal: contohTugas(waktu))),
+            create: (_) => tugas ?? TugasState(awal: contohTugas(waktu))),
       ],
       // Selector: MaterialApp hanya dibangun ulang saat mode tema berubah.
       child: Selector<SettingsState, ThemeMode>(
