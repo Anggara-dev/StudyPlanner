@@ -1,5 +1,5 @@
 name: study_planner
-description: "A new Flutter project."
+description: "StudyPlanner: catatan, jadwal kuliah, dan daftar tugas mahasiswa."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -9,12 +9,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  path: ^1.9.1
   provider: ^6.1.6
+  shared_preferences: ^2.5.6
+  sqflite: ^2.4.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Dikunci di 2.3.7+1: versi 2.4.x memakai sqlite3 3.x yang gagal
+  # membangun native assets saat flutter test di Windows.
+  sqflite_common_ffi: 2.3.7+1
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   uses-material-design: true
