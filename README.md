@@ -8,8 +8,8 @@ dan **daftar tugas** beserta pengingat tenggat. Proyek Akhir Pemrograman Mobile 
 | Nama | NIM | Pembagian tugas |
 |------|-----|-----------------|
 | A.Rafa Muhammad Islah | 241011016 | Tahap 1 (fondasi), Tahap 4 (Firebase) |
-| _Anggota 2_ | _NIM_ | Tahap 2 (SQLite dan shared_preferences) |
-| _Anggota 3_ | _NIM_ | Tahap 3 (REST API) |
+| Aidhil Anggara | 241011038 | Tahap 2 (SQLite dan shared_preferences) |
+| Adnan Zaki  | 241011008 | Tahap 3 (REST API) |
 
 Tahap 5 (testing dan rilis) dikerjakan bersama. Rincian ada di [docs/TAHAPAN.md](docs/TAHAPAN.md).
 
