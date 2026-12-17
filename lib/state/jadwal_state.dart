@@ -1,14 +1,22 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/jadwal.dart';
+import '../storage/jadwal_dao.dart';
 
 /// State fitur Jadwal kuliah mingguan.
 ///
-/// Tahap 1: data di memori. Tahap 2: dibaca/ditulis ke SQLite.
+/// Data di memori untuk tampilan; setiap perubahan ditulis ke SQLite
+/// melalui [JadwalDao] bila penyimpanan diberikan.
 class JadwalState extends ChangeNotifier {
-  JadwalState({List<Jadwal> awal = const []}) : _items = [...awal];
+  JadwalState({List<Jadwal> awal = const [], this._penyimpanan})
+      : _items = [...awal];
+
+  /// Membuat state berisi jadwal yang tersimpan di SQLite.
+  static Future<JadwalState> muat(JadwalDao penyimpanan) async =>
+      JadwalState(awal: await penyimpanan.semua(), penyimpanan: penyimpanan);
 
   final List<Jadwal> _items;
+  final JadwalDao? _penyimpanan;
 
   /// Semua jadwal terurut hari lalu jam mulai.
   List<Jadwal> get semua {
@@ -36,20 +44,23 @@ class JadwalState extends ChangeNotifier {
     return List.unmodifiable(set);
   }
 
-  void tambah(Jadwal jadwal) {
+  Future<void> tambah(Jadwal jadwal) async {
     _items.add(jadwal);
     notifyListeners();
+    await _penyimpanan?.tambah(jadwal);
   }
 
-  void ubah(Jadwal jadwal) {
+  Future<void> ubah(Jadwal jadwal) async {
     final i = _items.indexWhere((j) => j.id == jadwal.id);
     if (i < 0) return;
     _items[i] = jadwal;
     notifyListeners();
+    await _penyimpanan?.ubah(jadwal);
   }
 
-  void hapus(String id) {
+  Future<void> hapus(String id) async {
     _items.removeWhere((j) => j.id == id);
     notifyListeners();
+    await _penyimpanan?.hapus(id);
   }
 }

@@ -1,19 +1,34 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/tugas.dart';
+import '../storage/tugas_dao.dart';
 
 /// Pilihan filter pada halaman Tugas.
 enum FilterTugas { belum, selesai, semua }
 
 /// State fitur Tugas: daftar tugas, status selesai, dan tenggat.
 ///
-/// Tahap 1: data di memori. Tahap 2: dibaca/ditulis ke SQLite.
+/// Data di memori untuk tampilan; setiap perubahan ditulis ke SQLite
+/// melalui [TugasDao] bila penyimpanan diberikan.
 class TugasState extends ChangeNotifier {
-  TugasState({List<Tugas> awal = const [], DateTime Function()? jam})
-      : _items = [...awal],
+  TugasState({
+    List<Tugas> awal = const [],
+    DateTime Function()? jam,
+    this._penyimpanan,
+  })  : _items = [...awal],
         _jam = jam ?? DateTime.now;
 
+  /// Membuat state berisi tugas yang tersimpan di SQLite.
+  static Future<TugasState> muat(TugasDao penyimpanan,
+          {DateTime Function()? jam}) async =>
+      TugasState(
+        awal: await penyimpanan.semua(),
+        jam: jam,
+        penyimpanan: penyimpanan,
+      );
+
   final List<Tugas> _items;
+  final TugasDao? _penyimpanan;
 
   /// Sumber waktu "sekarang"; dapat diganti saat pengujian.
   final DateTime Function() _jam;
@@ -66,26 +81,29 @@ class TugasState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void tambah(Tugas tugas) {
+  Future<void> tambah(Tugas tugas) async {
     _items.add(tugas);
     notifyListeners();
+    await _penyimpanan?.tambah(tugas);
   }
 
-  void ubah(Tugas tugas) {
+  Future<void> ubah(Tugas tugas) async {
     final i = _items.indexWhere((t) => t.id == tugas.id);
     if (i < 0) return;
     _items[i] = tugas;
     notifyListeners();
+    await _penyimpanan?.ubah(tugas);
   }
 
-  void hapus(String id) {
+  Future<void> hapus(String id) async {
     _items.removeWhere((t) => t.id == id);
     notifyListeners();
+    await _penyimpanan?.hapus(id);
   }
 
-  void toggleSelesai(String id) {
+  Future<void> toggleSelesai(String id) async {
     final t = cari(id);
     if (t == null) return;
-    ubah(t.copyWith(selesai: !t.selesai));
+    await ubah(t.copyWith(selesai: !t.selesai));
   }
 }

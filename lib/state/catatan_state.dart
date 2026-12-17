@@ -1,14 +1,37 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/catatan.dart';
+import '../storage/catatan_dao.dart';
 
 /// State fitur Catatan: daftar catatan dan filter mata kuliah.
 ///
-/// Tahap 1: data di memori. Tahap 2: dibaca/ditulis ke SQLite.
+/// Daftar disimpan di memori agar getter tetap sinkron dan cepat. Setiap
+/// perubahan langsung ditampilkan lalu ditulis ke SQLite melalui
+/// [CatatanDao]. Tanpa penyimpanan (misalnya pada test) state hanya
+/// bekerja di memori.
 class CatatanState extends ChangeNotifier {
-  CatatanState({List<Catatan> awal = const []}) : _items = [...awal];
+  CatatanState({
+    List<Catatan> awal = const [],
+    this._penyimpanan,
+    String? filterAwal,
+  }) : _items = [...awal] {
+    // Filter terakhir hanya dipulihkan bila mata kuliahnya masih ada.
+    if (filterAwal != null && daftarMataKuliah.contains(filterAwal)) {
+      _filter = filterAwal;
+    }
+  }
+
+  /// Membuat state berisi catatan yang tersimpan di SQLite.
+  static Future<CatatanState> muat(CatatanDao penyimpanan,
+          {String? filterAwal}) async =>
+      CatatanState(
+        awal: await penyimpanan.semua(),
+        penyimpanan: penyimpanan,
+        filterAwal: filterAwal,
+      );
 
   final List<Catatan> _items;
+  final CatatanDao? _penyimpanan;
   String? _filter;
 
   /// Semua catatan: yang penting di atas, lalu yang terbaru diubah.
@@ -58,29 +81,32 @@ class CatatanState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void tambah(Catatan catatan) {
+  Future<void> tambah(Catatan catatan) async {
     _items.add(catatan);
     notifyListeners();
+    await _penyimpanan?.tambah(catatan);
   }
 
-  void ubah(Catatan catatan) {
+  Future<void> ubah(Catatan catatan) async {
     final i = _items.indexWhere((c) => c.id == catatan.id);
     if (i < 0) return;
     _items[i] = catatan;
     notifyListeners();
+    await _penyimpanan?.ubah(catatan);
   }
 
-  void hapus(String id) {
+  Future<void> hapus(String id) async {
     _items.removeWhere((c) => c.id == id);
     if (_filter != null && !daftarMataKuliah.contains(_filter)) {
       _filter = null;
     }
     notifyListeners();
+    await _penyimpanan?.hapus(id);
   }
 
-  void togglePenting(String id) {
+  Future<void> togglePenting(String id) async {
     final c = cari(id);
     if (c == null) return;
-    ubah(c.copyWith(penting: !c.penting, diubah: DateTime.now()));
+    await ubah(c.copyWith(penting: !c.penting, diubah: DateTime.now()));
   }
 }
