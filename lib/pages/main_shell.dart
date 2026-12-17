@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_info.dart';
 import 'beranda_page.dart';
 import 'catatan_form_page.dart';
 import 'catatan_page.dart';
@@ -156,7 +157,7 @@ class _MenuDrawer extends StatelessWidget {
               showAboutDialog(
                 context: context,
                 applicationName: 'StudyPlanner',
-                applicationVersion: '1.0.0',
+                applicationVersion: versiAplikasi,
                 applicationIcon: const Icon(Icons.school, size: 40),
                 children: const [
                   Text('Proyek Akhir Pemrograman Mobile - Soal A.\n'

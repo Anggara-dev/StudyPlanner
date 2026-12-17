@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_state.dart';
+import '../utils/app_info.dart';
 
 /// Pengaturan aplikasi: mode gelap dan informasi preferensi.
 class PengaturanPage extends StatelessWidget {
@@ -31,7 +32,7 @@ class PengaturanPage extends StatelessWidget {
           const ListTile(
             leading: Icon(Icons.info_outline),
             title: Text('Versi aplikasi'),
-            subtitle: Text('1.0.0'),
+            subtitle: Text(versiAplikasi),
           ),
         ],
       ),
