@@ -17,11 +17,11 @@ Tahap 5 (testing dan rilis) dikerjakan bersama. Rincian ada di [docs/TAHAPAN.md]
 
 | Fitur | Status |
 |-------|--------|
-| Catatan: tambah, edit, hapus, tandai penting, filter per mata kuliah | ✅ Tahap 1 (data di memori) |
-| Jadwal kuliah per hari, jadwal hari ini di Beranda | ✅ Tahap 1 (data di memori) |
-| Tugas: tambah, edit, hapus, tandai selesai, daftar mendekati tenggat (≤ 3 hari) | ✅ Tahap 1 (data di memori) |
-| Mode gelap | ✅ Tahap 1 (belum tersimpan) |
-| Penyimpanan SQLite dan shared_preferences | ⏳ Tahap 2 |
+| Catatan: tambah, edit, hapus, tandai penting, filter per mata kuliah | ✅ Tahap 1, tersimpan di SQLite (Tahap 2) |
+| Jadwal kuliah per hari, jadwal hari ini di Beranda | ✅ Tahap 1, tersimpan di SQLite (Tahap 2) |
+| Tugas: tambah, edit, hapus, tandai selesai, daftar mendekati tenggat (≤ 3 hari) | ✅ Tahap 1, tersimpan di SQLite (Tahap 2) |
+| Mode gelap dan filter mata kuliah terakhir | ✅ tersimpan di shared_preferences (Tahap 2) |
+| Penyimpanan SQLite dan shared_preferences, data tetap ada saat offline | ✅ Tahap 2 |
 | Tugas dari dosen (JSONPlaceholder `/todos`, GET dan POST) | ⏳ Tahap 3 |
 | Login, sinkronisasi Firestore, Security Rules, notifikasi FCM | ⏳ Tahap 4 |
 | Test lengkap, ikon, splash, signing, APK/AAB | ⏳ Tahap 5 |
@@ -47,17 +47,18 @@ flutter test
 ```
 lib/
   main.dart          MultiProvider di atas MaterialApp
-  data/              data contoh (Tahap 1)
+  data/              data contoh (dimasukkan sekali saat database dibuat)
   models/            Catatan, Jadwal, Tugas
   state/             ChangeNotifier: SettingsState, CatatanState, JadwalState, TugasState
   services/          repository, API, Firebase (Tahap 2–4)
-  storage/           shared_preferences dan SQLite (Tahap 2)
+  storage/           AppDatabase + DAO SQLite, PreferensiStorage (Tahap 2)
   pages/             halaman UI
   widgets/           widget yang dipakai ulang
   utils/             tema, format tanggal, pembuat id
 test/
-  unit/              test model dan state
-  widget/            test navigasi dan halaman
+  helpers/           SQLite (sqflite_common_ffi) dan shared_preferences di memori
+  unit/              test model, state, dan penyimpanan
+  widget/            test navigasi, halaman, dan preferensi
 docs/
   PROPOSAL.md        user story, wireframe, struktur data
   TAHAPAN.md         rencana 5 tahap dan alur kerja Git
@@ -69,6 +70,21 @@ docs/
 |--------|----------|
 | GET | `https://jsonplaceholder.typicode.com/todos?userId=1` |
 | POST | `https://jsonplaceholder.typicode.com/todos` |
+
+## Penyimpanan Lokal (Tahap 2)
+
+- **SQLite** `study_planner.db` berisi tabel `catatan`, `jadwal`, dan `tugas`
+  ([lib/storage/app_database.dart](lib/storage/app_database.dart)). CRUD ada di
+  `CatatanDao`, `JadwalDao`, dan `TugasDao`; semua nilai dikirim sebagai parameter
+  (`where: 'id = ?'`), tidak digabung ke teks SQL.
+- Kolom `sinkron` (0 = belum terkirim) disiapkan untuk sinkronisasi Firestore di Tahap 4.
+- Data contoh hanya dimasukkan satu kali saat database pertama kali dibuat.
+- **shared_preferences**: `mode_gelap` (bool) dan `mata_kuliah_terakhir` (String)
+  ([lib/storage/preferensi_storage.dart](lib/storage/preferensi_storage.dart)).
+- `main()` memuat semuanya sebelum `runApp`, sehingga data tetap tampil setelah aplikasi
+  ditutup dan tanpa internet.
+- Skema baru (misalnya tabel `tugas_dosen` di Tahap 3) cukup ditambahkan sebagai elemen
+  baru di daftar `AppDatabase.migrasi`; versi database naik otomatis.
 
 ## Struktur Data
 
