@@ -2,10 +2,11 @@ import '../models/catatan.dart';
 import '../models/jadwal.dart';
 import '../models/tugas.dart';
 
-/// Data contoh untuk Tahap 1 agar navigasi dan tampilan dapat dicoba.
+/// Data contoh agar navigasi dan tampilan dapat langsung dicoba.
 ///
-/// Tahap 2 menggantinya dengan data dari SQLite (data contoh hanya
-/// dimasukkan saat database pertama kali dibuat).
+/// Dipakai di dua tempat: dimasukkan ke SQLite satu kali saat database
+/// pertama kali dibuat (AppDatabase.buka), dan sebagai data awal di memori
+/// saat StudyPlannerApp dijalankan tanpa penyimpanan, misalnya pada test.
 
 List<Catatan> contohCatatan(DateTime sekarang) => [
       Catatan(
