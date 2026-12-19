@@ -91,17 +91,24 @@ class CatatanState extends ChangeNotifier {
     final i = _items.indexWhere((c) => c.id == catatan.id);
     if (i < 0) return;
     _items[i] = catatan;
+    _resetFilterBilaKosong();
     notifyListeners();
     await _penyimpanan?.ubah(catatan);
   }
 
   Future<void> hapus(String id) async {
     _items.removeWhere((c) => c.id == id);
+    _resetFilterBilaKosong();
+    notifyListeners();
+    await _penyimpanan?.hapus(id);
+  }
+
+  /// Kembali ke "Semua" bila mata kuliah yang difilter tidak lagi dipakai
+  /// catatan mana pun, agar daftar tidak kosong tanpa chip terpilih.
+  void _resetFilterBilaKosong() {
     if (_filter != null && !daftarMataKuliah.contains(_filter)) {
       _filter = null;
     }
-    notifyListeners();
-    await _penyimpanan?.hapus(id);
   }
 
   Future<void> togglePenting(String id) async {

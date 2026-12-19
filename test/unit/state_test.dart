@@ -40,6 +40,30 @@ void main() {
       state.hapus('a');
       expect(state.filter, isNull);
     });
+
+    test('filter direset bila catatan terakhirnya pindah mata kuliah', () {
+      final state = CatatanState(awal: [
+        _catatan('a', 'Basis Data'),
+        _catatan('b', 'Pemrograman Mobile'),
+      ]);
+      state.setFilter('Basis Data');
+      state.ubah(state.cari('a')!.copyWith(mataKuliah: 'Jaringan Komputer'));
+
+      expect(state.filter, isNull);
+      expect(state.tampil, hasLength(2));
+    });
+
+    test('filter tetap aktif bila mata kuliahnya masih dipakai', () {
+      final state = CatatanState(awal: [
+        _catatan('a', 'Basis Data'),
+        _catatan('b', 'Basis Data'),
+      ]);
+      state.setFilter('Basis Data');
+      state.ubah(state.cari('a')!.copyWith(mataKuliah: 'Jaringan Komputer'));
+
+      expect(state.filter, 'Basis Data');
+      expect(state.tampil.map((c) => c.id), ['b']);
+    });
   });
 
   group('TugasState', () {
