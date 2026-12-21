@@ -11,9 +11,12 @@ import '../widgets/saran_mata_kuliah.dart';
 
 /// Form tambah atau edit tugas. [awal] null berarti tugas baru.
 class TugasFormPage extends StatefulWidget {
-  const TugasFormPage({super.key, this.awal});
+  const TugasFormPage({super.key, this.awal, this.judulAwal});
 
   final Tugas? awal;
+
+  /// Judul bawaan untuk tugas baru, misalnya disalin dari tugas dosen.
+  final String? judulAwal;
 
   @override
   State<TugasFormPage> createState() => _TugasFormPageState();
@@ -32,7 +35,7 @@ class _TugasFormPageState extends State<TugasFormPage> {
   void initState() {
     super.initState();
     final a = widget.awal;
-    _judul = TextEditingController(text: a?.judul ?? '');
+    _judul = TextEditingController(text: a?.judul ?? widget.judulAwal ?? '');
     _mataKuliah = TextEditingController(text: a?.mataKuliah ?? '');
     final besok = DateTime.now().add(const Duration(days: 1));
     _tenggat = a?.tenggat ?? DateTime(besok.year, besok.month, besok.day, 23, 59);

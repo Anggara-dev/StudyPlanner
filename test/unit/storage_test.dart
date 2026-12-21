@@ -21,15 +21,17 @@ void main() {
   });
 
   group('AppDatabase', () {
-    test('skema versi 1 membuat tabel catatan, jadwal, dan tugas', () async {
+    test('skema versi 2 membuat tabel catatan, jadwal, tugas, dan tugas_dosen',
+        () async {
       final baris = await database.db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = ? ORDER BY name",
         ['table'],
       );
       final tabel = baris.map((b) => b['name']).toList();
 
-      expect(AppDatabase.versi, 1);
-      expect(tabel, containsAll(['catatan', 'jadwal', 'tugas']));
+      expect(AppDatabase.versi, 2);
+      expect(tabel,
+          containsAll(['catatan', 'jadwal', 'tugas', 'tugas_dosen']));
     });
 
     test('data contoh hanya dimasukkan saat database pertama dibuat', () async {

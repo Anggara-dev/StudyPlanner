@@ -94,7 +94,7 @@ Tugas, Form Tugas, Tugas dari Dosen, Pengaturan (12 halaman). Navigasi utama mem
 | `Catatan` | id, judul, isi, mataKuliah, penting, diubah |
 | `Jadwal` | id, mataKuliah, hari (1 = Senin … 7 = Minggu), jamMulai, jamSelesai, ruang |
 | `Tugas` | id, judul, mataKuliah, tenggat, selesai |
-| `TugasDosen` (Tahap 3) | id, userId, title, completed — dari/ke JSON `/todos` |
+| `TugasDosen` (Tahap 3) | kunci, idServer, userId, judul, selesai, dibuatLokal, terkirim — dari/ke JSON `/todos` (`id`, `userId`, `title`, `completed`) |
 
 ### 6.2 SQLite (`study_planner.db`)
 
@@ -114,10 +114,13 @@ CREATE TABLE tugas (
   tenggat INTEGER NOT NULL, selesai INTEGER NOT NULL DEFAULT 0,
   sinkron INTEGER NOT NULL DEFAULT 0
 );
--- Tahap 3: cache respons API agar tetap tampil saat offline
+-- Tahap 3 (skema versi 2): cache respons API dan draf tugas yang belum terkirim.
+-- kunci = 'api-<id>' untuk data server, 'lokal-<id>' untuk tugas buatan aplikasi
+-- (JSONPlaceholder selalu membalas POST dengan id 201, jadi id server tidak unik).
 CREATE TABLE tugas_dosen (
-  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL,
-  completed INTEGER NOT NULL DEFAULT 0, terkirim INTEGER NOT NULL DEFAULT 1
+  kunci TEXT PRIMARY KEY, id_server INTEGER, user_id INTEGER NOT NULL,
+  judul TEXT NOT NULL, selesai INTEGER NOT NULL DEFAULT 0,
+  dibuat_lokal INTEGER NOT NULL DEFAULT 0, terkirim INTEGER NOT NULL DEFAULT 1
 );
 ```
 

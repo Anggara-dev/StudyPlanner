@@ -5,6 +5,7 @@ import '../data/contoh_data.dart';
 import 'catatan_dao.dart';
 import 'jadwal_dao.dart';
 import 'tugas_dao.dart';
+import 'tugas_dosen_dao.dart';
 
 /// Database SQLite lokal StudyPlanner (`study_planner.db`).
 ///
@@ -15,12 +16,14 @@ class AppDatabase {
   AppDatabase._(this.db)
       : catatan = CatatanDao(db),
         jadwal = JadwalDao(db),
-        tugas = TugasDao(db);
+        tugas = TugasDao(db),
+        tugasDosen = TugasDosenDao(db);
 
   final Database db;
   final CatatanDao catatan;
   final JadwalDao jadwal;
   final TugasDao tugas;
+  final TugasDosenDao tugasDosen;
 
   static const String namaFile = 'study_planner.db';
 
@@ -62,6 +65,20 @@ class AppDatabase {
         tenggat INTEGER NOT NULL,
         selesai INTEGER NOT NULL DEFAULT 0,
         sinkron INTEGER NOT NULL DEFAULT 0
+      )
+      ''',
+    ],
+    // Versi 2 (Tahap 3): cache tugas dari dosen (REST API) dan drafnya.
+    [
+      '''
+      CREATE TABLE tugas_dosen (
+        kunci TEXT PRIMARY KEY,
+        id_server INTEGER,
+        user_id INTEGER NOT NULL,
+        judul TEXT NOT NULL,
+        selesai INTEGER NOT NULL DEFAULT 0,
+        dibuat_lokal INTEGER NOT NULL DEFAULT 0,
+        terkirim INTEGER NOT NULL DEFAULT 1
       )
       ''',
     ],

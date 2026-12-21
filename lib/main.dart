@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'data/contoh_data.dart';
 import 'pages/main_shell.dart';
+import 'services/api_service.dart';
+import 'services/tugas_dosen_repository.dart';
 import 'state/catatan_state.dart';
 import 'state/jadwal_state.dart';
 import 'state/settings_state.dart';
@@ -28,6 +30,8 @@ Future<void> main() async {
         filterAwal: settings.mataKuliahTerakhir),
     jadwal: await JadwalState.muat(database.jadwal),
     tugas: await TugasState.muat(database.tugas),
+    tugasDosen:
+        TugasDosenRepository(api: ApiService(), dao: database.tugasDosen),
   ));
 }
 
@@ -40,6 +44,7 @@ class StudyPlannerApp extends StatelessWidget {
     this.catatan,
     this.jadwal,
     this.tugas,
+    this.tugasDosen,
   });
 
   /// Waktu acuan data contoh; dapat diisi saat pengujian.
@@ -54,6 +59,10 @@ class StudyPlannerApp extends StatelessWidget {
   final JadwalState? jadwal;
   final TugasState? tugas;
 
+  /// REST API tugas dosen + cache SQLite. Bila null (misalnya pada widget
+  /// test navigasi), halaman Tugas dari Dosen tidak dibuka.
+  final TugasDosenRepository? tugasDosen;
+
   @override
   Widget build(BuildContext context) {
     final waktu = sekarang ?? DateTime.now();
@@ -67,6 +76,9 @@ class StudyPlannerApp extends StatelessWidget {
             create: (_) => jadwal ?? JadwalState(awal: contohJadwal(waktu))),
         ChangeNotifierProvider(
             create: (_) => tugas ?? TugasState(awal: contohTugas(waktu))),
+        // Provider biasa (bukan ChangeNotifier) untuk service tanpa state.
+        if (tugasDosen != null)
+          Provider<TugasDosenRepository>.value(value: tugasDosen!),
       ],
       // Selector: MaterialApp hanya dibangun ulang saat mode tema berubah.
       child: Selector<SettingsState, ThemeMode>(
